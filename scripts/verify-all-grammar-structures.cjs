@@ -61,7 +61,7 @@ server.listen(0, '127.0.0.1', async () => {
       return Object.keys(window.ParlezGrammarStructures || {}).length;
     });
     console.log(`✓ Loaded structures count: ${structuresCount}`);
-    assert.strictEqual(structuresCount, 25, 'Expected 25 grammar structures loaded in ParlezGrammarStructures');
+    assert.strictEqual(structuresCount, 29, 'Expected 29 grammar structures loaded in ParlezGrammarStructures');
 
     // 2. Test opening structure modal for an older grammar card: negation
     console.log('Testing openGrammarStructureModal("negation")...');

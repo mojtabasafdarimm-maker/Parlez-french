@@ -77,7 +77,7 @@ function startServer() {
 
     const deckCards = await page.locator('.vocab-deck-card').count();
     console.log('Classroom deck cards visible in Vocab tab:', deckCards);
-    assert.equal(deckCards, 13, 'Expected 13 curriculum decks, got ' + deckCards);
+    assert.equal(deckCards, 14, 'Expected 14 curriculum decks, got ' + deckCards);
 
     await page.screenshot({ path: path.join(out, 'vocab-catalog-390.png'), fullPage: false });
 
