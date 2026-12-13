@@ -81,7 +81,7 @@ server.listen(0, '127.0.0.1', async () => {
     console.log('3. Assembling words for Card 1 to test purposeful progression to Card 2...');
     const wordsCard1 = ['J’ai', 'réussi', 'mon', 'examen', 'grâce', 'à', 'mon', 'professeur'];
     for (const w of wordsCard1) {
-      const btn = page.locator(`button[data-gflash-select]:has-text("${w}")`).first();
+      const btn = page.locator(`button[data-gflash-select]:text-is("${w}")`).first();
       await btn.click();
       await page.waitForTimeout(40);
     }

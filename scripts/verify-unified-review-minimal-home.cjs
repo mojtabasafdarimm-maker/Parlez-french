@@ -102,7 +102,7 @@ function startServer() {
       });
 
       // 3 due grammar flashcards
-      ['refl_lever_fem', 'refl_doucher_tu', 'prep_en_france'].forEach(id => {
+      allGrammarChallenges().slice(0, 3).forEach(({ id }) => {
         p.grammarProgress[id] = {
           reviews: 2,
           reps: 1,
@@ -157,32 +157,15 @@ function startServer() {
     assert.equal(embeddedVisible, 1, 'Grammar flashcard must render inline in the unified Today’s Review sitting');
     await page.screenshot({ path: path.join(artifactDir, 'unified-review-grammar-card-390.png') });
 
-    // Solve the grammar flashcard (refl_lever_fem) right inside Today's Review
-    for (const w of ['Elle', 's’est', 'levée', 'tôt', 'ce', 'matin']) {
-      await page.locator(`#grammar-flashcards-root button[data-gflash-select]:text-is("${w}")`).first().click();
-      await page.waitForTimeout(60);
-    }
-    await page.click('button[data-gflash-action="check-sentence"]');
-    await page.waitForTimeout(150);
-    await page.screenshot({ path: path.join(artifactDir, 'unified-review-grammar-rated-390.png') });
-
-    // Rate 'good' on the grammar flashcard -> advances to next card in unified sitting
-    await page.click('button[data-gflash-rate="good"]');
-    await page.waitForTimeout(150);
-
-    // Solve remaining 2 grammar flashcards
-    for (const words of [
-      ['Tu', 't’es', 'douchée', 'hier', 'soir', '?'],
-      ['Nous', 'allons', 'en', 'vacances', 'en', 'France']
-    ]) {
-      for (const w of words) {
-        await page.locator(`#grammar-flashcards-root button[data-gflash-select]:text-is("${w}")`).first().click();
-        await page.waitForTimeout(40);
+    const challenges = await page.evaluate(() => allGrammarChallenges().slice(0, 3));
+    for (const { id, targetWords } of challenges) {
+      for (const word of targetWords) {
+        await page.locator('#grammar-flashcards-root button[data-gflash-select]:text-is(' + JSON.stringify(word) + ')').first().click({ timeout: 3000 });
       }
       await page.click('button[data-gflash-action="check-sentence"]');
-      await page.waitForTimeout(100);
       await page.click('button[data-gflash-rate="good"]');
-      await page.waitForTimeout(120);
+      const reviews = await page.evaluate(id => grammarProgressFor(id).reviews, id);
+      assert.equal(reviews, 3, 'Each embedded rating advances the correct schedule exactly once');
     }
 
     // Verify completion screen shows both 4 vocab and 3 grammar!
@@ -192,7 +175,40 @@ function startServer() {
     assert(doneSubline.includes('3 grammar'), 'Completion summary must show 3 grammar reviewed');
     await page.screenshot({ path: path.join(artifactDir, 'unified-review-complete-390.png') });
 
-    // 4. Check responsive widths (320, 375, 390, 430, 1280) for zero horizontal overflow
+    // A short daily round should affect only the learner who started it.
+    const other = await page.evaluate(() => {
+      const profile = migrateProfileToFsrs(makeProfile('Second learner'));
+      state.profiles.push(profile);
+      persist();
+      navigate('home');
+      return profile;
+    });
+    await page.click('[data-round="duration"][value="5"]');
+    await page.click('[data-action="start-review"]');
+    assert.equal(await page.evaluate(() => reviewSession.ids.length), 6);
+    for (const level of ['again', 'easy']) {
+      await page.click('[data-action="reveal"]');
+      await page.click('[data-rate="' + level + '"]');
+    }
+    const historyLength = await page.evaluate(() => activeProfile().history.length);
+    await page.click('[data-round="wrap"]');
+    await page.locator('[data-round="sound"]').first().click();
+    await page.locator('[data-round="choose"]').first().click();
+    await page.click('[data-round="next"]');
+    await page.click('[data-round="model"]');
+    await page.click('[data-round="spoken"]');
+    await page.reload({ waitUntil: 'networkidle' });
+    const result = await page.evaluate(() => ({
+      historyLength: activeProfile().history.length,
+      stats: activeProfile().practiceStats,
+      other: state.profiles[1]
+    }));
+    assert.equal(result.historyLength, historyLength, 'Challenges must not reschedule flashcards');
+    assert.equal(result.stats.listen.attempted, 1);
+    assert.equal(result.stats.speak.correct, 1);
+    assert.deepEqual(result.other, other);
+
+    // Check responsive widths (320, 375, 390, 430, 1280) for zero horizontal overflow
     await page.evaluate(() => navigate('home'));
     await page.waitForTimeout(150);
     for (const [w, h] of [[320, 740], [375, 812], [390, 844], [430, 932], [1280, 800]]) {

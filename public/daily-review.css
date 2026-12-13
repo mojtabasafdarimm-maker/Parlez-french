@@ -1,0 +1,136 @@
+.round-length {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  max-width: 345px;
+  background: #e5e1f7;
+  border-radius: 15px;
+  margin-bottom: 14px;
+  padding: 4px;
+}
+.round-length button {
+  min-width: 0;
+  flex: 1;
+  background: transparent;
+  color: #514d79;
+  border: 0;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 650;
+  min-height: 44px;
+  padding: 0 2px;
+}
+.round-length [aria-pressed=true] {
+  background: #fff;
+  box-shadow: 0 2px 6px #352d6c16;
+}
+.home-minimal-hero .hero-illustration { pointer-events: none }
+.round-stats, .round-meta, .round-tools, .round-pictures, .round-example, .round-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.round-stats {
+  flex-wrap: wrap;
+  color: #625e7e;
+  font-size: 14px;
+  margin: -6px 4px 18px;
+}
+.daily-round {
+  max-width: 620px;
+  margin: 0 auto;
+  overflow-wrap: anywhere;
+}
+.daily-round .review-top { margin-bottom: 10px; gap: 6px }
+.daily-round .review-top .eyebrow { display: none }
+.daily-round .review-top h2 { margin: 0 }
+.daily-round .review-top select { max-width: 49%; min-height: 44px }
+.daily-round .review-progress { margin: 7px 0 14px }
+.round-meta {
+  font-size: 14px;
+  font-weight: 550;
+  color: #666480;
+}
+.round-meta > :last-child { flex-shrink: 0 }
+.round-meta strong { color: var(--ink); font-size: 16px }
+.round-card .round-btn, .round-end .round-btn { width: 44px; height: 44px; flex-shrink: 0 }
+.round-card { padding: 14px 20px 20px }
+.round-card .review-scene {
+  background: transparent;
+  min-height: 0;
+  margin: 8px auto 12px;
+  border-radius: 14px;
+}
+.round-card .review-scene svg, .round-card .review-scene img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: min(40svh, 385px);
+  object-fit: contain;
+}
+svg.study-photo { aspect-ratio: 1; overflow: hidden; border-radius: 14px }
+.round-card .review-scene svg.study-photo { width: min(100%, 40svh, 385px) }
+.round-card .btn-block { width: 100%; min-height: 52px }
+@media (max-height: 700px) {
+  .main:has(.daily-round) .topbar { margin-bottom: 6px }
+  .daily-round .review-progress { margin: 4px 0 6px }
+  .round-card .answer .round-tools { margin: 6px 0 }
+  .round-card .answer .round-example { padding: 8px 10px; margin: 6px 0 }
+  .round-card .answer h2[lang] { font-size: 21px }
+  .round-card .answer .rating-row .btn { padding: 6px 1px; min-height: 48px }
+  .round-card .review-scene svg.study-photo { max-height: 32svh; max-width: 32svh }
+}
+.round-card .answer { padding: 6px 0 0; text-align: center }
+.round-card .answer h2 { font-size: clamp(24px, 6vw, 30px); margin: 0 0 5px }
+.round-card .answer p, .round-end p { margin: 5px 0; color: #605d75; line-height: 1.45 }
+.round-card .answer .word-phonetic { display: block; font-size: 14px; margin-bottom: 8px }
+.round-example {
+  text-align: left;
+  background: #f5f3fc;
+  padding: 12px;
+  border-radius: 14px;
+  line-height: 1.45;
+  margin: 14px 0;
+}
+.round-example p { font-size: 14px }
+.round-card .pron-decoder-accordion { margin: 14px 0 0; text-align: left }
+.round-tools, .round-footer { flex-wrap: wrap; justify-content: center; margin: 12px auto }
+.round-tools .btn, .round-footer .btn, .round-end .btn { min-height: 44px; padding: 10px 12px }
+.round-tools .btn[hidden] { display: none }
+.round-card .rating-row { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 6px }
+.round-card .rating-row .btn { padding: 12px 2px; font-size: 14px; min-height: 57px; white-space: normal }
+.round-card .rating-row .btn span { font-size: 11px }
+.round-card .rating-row [data-rate=again] { color: #9c412f; background: #fff4ee }
+.round-end { text-align: center; padding: 24px 18px }
+.round-end h2 { margin: 12px auto 20px }
+.round-end > .round-meta { padding: 14px 2px; border-bottom: 1px solid var(--line) }
+.round-pictures { margin: 15px 0; justify-content: center }
+.round-pictures > div, .round-choice { min-width: 0; flex: 1; max-width: 270px }
+.round-pictures svg, .round-pictures img { display: block; width: 100%; height: auto; border-radius: 11px }
+.round-choice {
+  color: var(--ink);
+  padding: 6px;
+  font-weight: 650;
+  border-radius: 16px;
+  border: 2px solid #e9e5f4;
+  background: white;
+}
+.round-choice:disabled { opacity: 1 }
+.round-choice span, .round-choice small { display: block; margin: 6px 0; overflow-wrap: anywhere }
+.round-choice.match { background: #ebfff5; border-color: #4b987b }
+.round-choice.miss { background: #fff3eb; border-color: #c8775b }
+@media (max-width: 570px) {
+  .round-card { padding: 10px 14px 14px }
+  .daily-round .review-top h2 { font-size: 20px }
+  .round-tools .btn { font-size: 14px; padding: 8px 10px }
+  .round-end { padding: 17px 12px }
+}
+@media (max-width: 355px) {
+  .round-length button { font-size: 12px }
+  .round-card .rating-row .btn { font-size: 12px }
+  .round-card .rating-row .btn span { font-size: 10px }
+  .round-card .rating-row { gap: 3px }
+  .round-card .review-scene svg.study-photo { width: min(100%, 32svh) }
+  .round-meta { font-size: 13px }
+}

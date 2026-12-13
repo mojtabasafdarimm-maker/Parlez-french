@@ -79,14 +79,14 @@ function startServer() {
     assert.ok(sceneAudit.total >= 225, 'Expected at least 225 cards in state, got ' + sceneAudit.total);
     assert.equal(sceneAudit.dups.length, 0, 'Expected 0 duplicate scene keys, got: ' + JSON.stringify(sceneAudit.dups));
 
-    // 2. Open Review -> Card 1 ("wake" -> wake.webp) and verify Picture-Only + 1-Tap Peek button
+    // 2. Open Review -> Card 1 and verify picture-first recall in the daily round
     await page.locator('[data-action="start-review"]').first().click();
     await page.waitForTimeout(350);
 
     // Ensure Picture-Only by default: no .front-english-banner and no .answer
     assert.equal(await page.locator('.answer').count(), 0, 'French answer must be hidden on front');
-    assert.equal(await page.locator('.front-english-banner').count(), 0, 'English banner must be hidden before tapping peek');
-    assert.equal(await page.locator('[data-action="peek-prompt"]').count(), 1, '1-tap Show English prompt button must appear on front');
+    assert.equal(await page.locator('.front-english-banner').count(), 0, 'English banner must be hidden by default');
+    assert.equal(await page.locator('[data-action="peek-prompt"]').count(), 0, 'Daily recall starts with the picture alone');
 
     await page.screenshot({ path: path.join(artifactDir, 'visual-upgrade-wake-front-390.png') });
 

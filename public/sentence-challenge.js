@@ -7806,6 +7806,9 @@
       const card = getById(embeddedCardId);
       if (!card) return;
       embeddedEval = evaluateTokensForCard(card, embeddedSelected);
+      if (!embeddedEval.isCorrect) {
+        window.ParlezFSRS.recordGrammarMistakeInReview(card, embeddedEval.trapTips);
+      }
       embeddedCardState = 'evaluated';
       rerender();
       return;
@@ -7827,9 +7830,15 @@
   }
 
   function rateAndAdvance(rating) {
+    if (isEmbeddedModeActive()) {
+      if (embeddedCardState === 'evaluated') {
+        window.ParlezFSRS.rateGrammarInReview(embeddedCardId, rating);
+      }
+      return;
+    }
     const card = activeQueue[currentIndex];
-    if (card && window.ParlezFSRS && typeof window.ParlezFSRS.rateGrammarCard === 'function') {
-      window.ParlezFSRS.rateGrammarCard(card.id, rating);
+    if (card && window.ParlezFSRS) {
+      window.ParlezFSRS.applyGrammarProgressRating(card.id, rating);
     }
     nextCard();
   }
@@ -8317,7 +8326,7 @@
 
     // Actions
     const actionBtn = e.target.closest('[data-gflash-action]');
-    if (actionBtn) {
+    if (actionBtn && !actionBtn.dataset.gflashRate) {
       const act = actionBtn.dataset.gflashAction;
       if (act === 'clear-words') clearSelection();
       else if (act === 'check-sentence') checkSentence();

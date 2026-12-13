@@ -483,7 +483,10 @@ function sceneSVG(scene){let s=sky(),m='',palette={floor:'#e1dced'};const floor=
  m=window.ParlezIllustrations?.scene(scene)||m;
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 340" role="img" aria-label="Illustration of a visual learning concept" focusable="false">${s}${m}</svg>`;
 }
-function visual(c){if(c.customImage){const safe=c.customImage.startsWith('data:image/')?c.customImage:'';if(safe)return `<img src="${esc(safe)}" alt="Custom flashcard visual" />`;}return sceneSVG(c.scene||'sun');}
+function visual(c){
+  if(c.customImage?.startsWith('data:image/'))return `<img src="${esc(c.customImage)}" alt="Custom flashcard visual" />`;
+  return DailyReview.photo(c) || sceneSVG(c.scene||'sun');
+}
 
 const PROFILE_COLORS=['#706bbc','#4d977f','#b67b55','#a66a95','#607fa9','#8d7e5a'];
 function makeProfile(name='My profile'){
@@ -562,11 +565,31 @@ function migrate(old){
   }
   return initial();
 }
+function validStudyData(data) {
+  if (![2,3].includes(data?.version) || !Array.isArray(data.cards)) return false;
+  if (!data.cards.every(c => typeof c?.id === 'string' && typeof c.frenchAnswer === 'string')) return false;
+  if (data.version === 2) return true;
+  return Array.isArray(data.profiles) && data.profiles.length > 0 &&
+    data.profiles.every(p => typeof p?.id === 'string' && typeof p.name === 'string');
+}
 let state;
-try{
-  const raw=localStorage.getItem(STORE)||localStorage.getItem(LEGACY_STORE);
-  state=migrate(raw?JSON.parse(raw):null);
-}catch(e){state=initial();}
+let savedState;
+try {
+  savedState = localStorage.getItem(STORE);
+  const raw = savedState ?? localStorage.getItem(LEGACY_STORE);
+  if (raw === null) {
+    state = initial();
+  } else {
+    const data = JSON.parse(raw);
+    if (!validStudyData(data)) {
+      throw new Error('Unrecognized study data');
+    }
+    state = migrate(data);
+  }
+} catch (error) {
+  $('#app').innerHTML = '<main class="main"><h2>Your study data could not be opened</h2><p>Close and reopen Parlez on this device. Keep the app installed and retain its site data for recovery.</p></main>';
+  throw error;
+}
 function upgradeStarterIllustrations(){
   const movie=state.cards.find(c=>c.id==='b11');
   if(movie && movie.scene==='cinema' && !movie.customImage)movie.scene='mexican-film';
@@ -684,11 +707,11 @@ function cardRetrievabilityPct(c) {
 }
 
 function calcNextSchedule(c, level) {
-  return calcNextScheduleForProgress(ensureProgress(c), level);
+  return calcNextScheduleForProgress(initProgressRecord({...progressFor(c)}), level);
 }
 
 function calcNextGrammarSchedule(id, level) {
-  return calcNextScheduleForProgress(ensureGrammarProgress(id), level);
+  return calcNextScheduleForProgress(initProgressRecord({...grammarProgressFor(id)}), level);
 }
 
 function calcNextScheduleForProgress(p, level) {
@@ -1055,25 +1078,10 @@ function rateGrammarInReview(id, level) {
   if (!reviewSession) return;
   const raw = rawGrammarId(id);
   const fullId = 'gflash:' + raw;
+  if (reviewSession.ids[reviewSession.index] !== fullId) return;
   const next = applyGrammarProgressRating(raw, level);
-  reviewSession.done++;
   reviewSession.grammarDone = (reviewSession.grammarDone || 0) + 1;
-
-  if (next.requeue === 'soon') {
-    reviewSession.again++;
-    const remaining = reviewSession.ids.length - reviewSession.index - 1;
-    if (remaining > 3) {
-      reviewSession.ids.splice(reviewSession.index + 4, 0, fullId);
-    } else {
-      reviewSession.ids.push(fullId);
-    }
-  } else if (next.requeue === 'end') {
-    const pendingAfter = reviewSession.ids.slice(reviewSession.index + 1);
-    if (!pendingAfter.includes(fullId)) {
-      reviewSession.ids.push(fullId);
-    }
-  }
-
+  updateReviewQueue(reviewSession, fullId, level, next.requeue);
   reviewSession.index++;
   reviewSession.revealed = false;
   revealed = false;
@@ -1182,26 +1190,10 @@ function applyCardRating(session, c, level) {
     stability: next.stability,
     difficulty: next.difficulty
   });
-  session.done++;
   if (session === reviewSession) {
     session.vocabDone = (session.vocabDone || 0) + 1;
   }
-
-  if (next.requeue === 'soon') {
-    session.again++;
-    const remaining = session.ids.length - session.index - 1;
-    if (remaining > 3) {
-      session.ids.splice(session.index + 4, 0, c.id);
-    } else {
-      session.ids.push(c.id);
-    }
-  } else if (next.requeue === 'end') {
-    // 2-step learning confirmation pass at the end of the session (avoid duplicate pending entries)
-    const pendingAfter = session.ids.slice(session.index + 1);
-    if (!pendingAfter.includes(c.id)) {
-      session.ids.push(c.id);
-    }
-  }
+  updateReviewQueue(session, c.id, level, next.requeue);
 
   session.index++;
   session.revealed = false;
@@ -1218,9 +1210,32 @@ function applyCardRating(session, c, level) {
   persist();
   render();
 }
+function updateReviewQueue(session, id, level, requeue) {
+  session.done++;
+  if (requeue === 'soon') session.again++;
+  const missed = session.grammarMistakes?.some(m => 'gflash:' + m.card.id === id);
+  if (session.round && !DailyReview.track(session.round, id, level, missed)) return;
+  if (requeue === 'soon') {
+    session.ids.splice(session.index + 4, 0, id);
+  } else if (requeue === 'end' && !session.ids.includes(id, session.index + 1)) {
+    session.ids.push(id);
+  }
+}
+
 function persist(){
-  try{localStorage.setItem(STORE,JSON.stringify(state));return true;}
-  catch(e){toast('Storage is full. Export a backup, then reduce image sizes.');return false;}
+  try {
+    if (localStorage.getItem(STORE) !== savedState) {
+      toast('Progress changed in another window. Reopen Parlez before studying.');
+      return false;
+    }
+    const data = JSON.stringify(state);
+    if (data !== savedState) localStorage.setItem(STORE, data);
+    savedState = data;
+    return true;
+  } catch(e) {
+    toast('Could not save. Export a backup, then free up storage.');
+    return false;
+  }
 }
 persist();
 let view='home',reviewSession=null,revealed=false,promptPeeked=false,libSearch='',libTopic='All',libType='All',modalOpen=false,editId=null,editImage=null,editScene='wake',gramTab='All',grammarInput='',grammarFeedback='',grammarAt=0,speakAt=0,speakShown=false,speakHint=false,speakResponse='',speakResult='';
@@ -1297,6 +1312,7 @@ function homePage(){
         <div class="eyebrow">BONJOUR, ${esc(activeProfile().name.toUpperCase())}</div>
         <h1>${headline}</h1>
         <p class="home-summary-line">${summaryLine}</p>
+        ${waitingCount ? DailyReview.durationPicker() : ''}
         <div class="home-primary-cta">
           ${primaryCta}
         </div>
@@ -1311,6 +1327,7 @@ function homePage(){
       ${stat(lastStreak()+'d','Streak','fire')}
     </div>
 
+    ${DailyReview.statsLine()}
     <div class="home-dropdowns">
       <details class="home-dropdown">
         <summary class="home-dropdown-summary">
@@ -1468,10 +1485,12 @@ function getReviewPool(filter, mode = 'srs'){
 let reviewFilter='Due now';
 function initReview(mode = 'srs'){
   const poolIds = getReviewPool(reviewFilter, mode);
+  const round = reviewFilter === 'Due now' && poolIds.length ? DailyReview.plan(poolIds) : null;
   revealed = false;
   promptPeeked = false;
   reviewSession = {
-    ids: poolIds,
+    round,
+    ids: round ? [...round.cards] : poolIds,
     index: 0,
     done: 0,
     vocabDone: 0,
@@ -1481,7 +1500,7 @@ function initReview(mode = 'srs'){
     revealed: false,
     grammarMistakes: []
   };
-  const firstId = poolIds[0];
+  const firstId = reviewSession.ids[0];
   if (isGrammarReviewId(firstId) && window.ParlezChallenge?.prepareEmbeddedForId) {
     window.ParlezChallenge.prepareEmbeddedForId(rawGrammarId(firstId));
   } else if (window.ParlezChallenge?.resetEmbeddedState) {
@@ -1511,7 +1530,7 @@ function simpleReviewPage(){
   const gCard=isGrammar&&window.ParlezChallenge?.getById?window.ParlezChallenge.getById(rawGrammarId(currentId)):null;
 
   const filterChoices=[
-    {val:'Due now',label:'Today’s Review (All)'},
+    {val:'Due now',label:'Today’s Review'},
     {val:'Due only',label:'Due Only (Vocab + Grammar)'},
     {val:'Vocab only',label:'Vocab Only'},
     {val:'Grammar only',label:'Grammar Only'},
@@ -1521,6 +1540,9 @@ function simpleReviewPage(){
   ];
   const header=`<div class="review-top"><div><div class="eyebrow">TODAY’S SITTING · VOCAB &amp; GRAMMAR</div><h2>Daily Review</h2></div><select class="select select-sm" id="review-filter" aria-label="Choose review filter">${filterChoices.map(o=>`<option value="${esc(o.val)}" ${o.val===reviewFilter?'selected':''}>${esc(o.label)}</option>`).join('')}</select></div>`;
 
+  if (reviewSession.round && reviewSession.index >= all) {
+    return DailyReview.finish(reviewSession);
+  }
   if((!c && !gCard)||reviewSession.index>=all){
     const canUnlockMore = (newCards().length + newGrammarChallenges().length) > 0 && remainingDailyNewAllowance() === 0;
     const gMistakes = reviewSession.grammarMistakes || [];
@@ -1536,9 +1558,11 @@ function simpleReviewPage(){
       <div class="small muted mb">Card ${reviewSession.index+1} of ${all} · Grammar Flashcard</div>
       <div class="review-progress"><div style="width:${100*reviewSession.index/Math.max(all,1)}%"></div></div>
       ${window.ParlezChallenge.renderEmbeddedCard(gCard, { mode: 'unified', index: reviewSession.index, total: all })}
+      ${reviewSession.round ? '<div class="round-footer"><button class="btn btn-white" data-round="wrap">Finish this round</button></div>' : ''}
     </div>`;
   }
 
+  if (reviewSession.round) return DailyReview.card(reviewSession, c, header);
   const picture=activeProfile().prefs.frontMode==='english'?`<div class="english-front">${esc(c.englishPrompt)}</div>`:visual(c);
   const phon=cardPhonetic(c);
   const mem=cardMemoryStatus(c);
@@ -2384,7 +2408,7 @@ function importData(file){
  file.text().then(t=>{
   let d;
   try{d=JSON.parse(t);}catch{toast('That file is not valid JSON.');return;}
-  if(![2,3].includes(d?.version)||!Array.isArray(d.cards)||d.cards.some(c=>typeof c.frenchAnswer!=='string'||typeof c.id!=='string')||(d.version===3&&(!Array.isArray(d.profiles)||!d.profiles.length))){
+  if(!validStudyData(d)){
    toast('This is not a compatible Parlez backup.');return;
   }
   if(!confirm('Replace the shared cards and ALL profiles with this backup? Export a backup of your existing data first.'))return;
@@ -2585,7 +2609,17 @@ function say(text, rate = 0.83, triggerEl = null) {
 window.say = say;
 window.ParlezAudio = ParlezAudio; window.sceneSVG = sceneSVG;
 function page(){switch(view){case 'vocab':return vocabPage();case 'review':return reviewPage();case 'grammar':return grammarPage();case 'sounds':return window.ParlezSounds?window.ParlezSounds.page():'<div>Loading Sounds Lab...</div>';case 'speak':return speakPage();case 'library':return libraryPage();case 'settings':return settingsPage();default:return homePage();}}
-function render(){document.querySelector('#modal-backdrop')?.remove();modalOpen=false;$('#app').innerHTML=shell(page());if(view==='library'&&libSearch){const i=$('#lib-search');if(i)i.setSelectionRange(i.value.length,i.value.length);}}
+function render(){
+  DailyReview.stopAudio();
+  document.querySelector('#modal-backdrop')?.remove();
+  modalOpen=false;
+  $('#app').innerHTML=shell(page());
+  if(view==='review' && reviewSession?.round) scrollTo(0,0);
+  if(view==='library'&&libSearch){
+    const i=$('#lib-search');
+    if(i)i.setSelectionRange(i.value.length,i.value.length);
+  }
+}
 function navigate(to){view=to;window.location.hash=to;reviewSession=null;vocabSession=null;promptPeeked=false;speakShown=false;speakHint=false;speakResponse='';render();scrollTo({top:0,behavior:'instant'});}
 function startPracticeCard(id){view='review';reviewSession={ids:[id],index:0,done:0,again:0};reviewFilter='All cards';revealed=false;promptPeeked=false;window.location.hash='review';render();scrollTo(0,0);}
 
@@ -2659,7 +2693,7 @@ window.openGrammarStructureModal = function(structureKey) {
 };
 
 // Delegated controls: stable even when cards and views re-render.
-document.addEventListener('click',e=>{const el=e.target.closest('button');if(!el)return;if(el.dataset.view){navigate(el.dataset.view);return;}if(el.dataset.grammarNav){grammarSubView=el.dataset.grammarNav;navigate('grammar');return;}if(el.dataset.grammarSubview){grammarSubView=el.dataset.grammarSubview;grammarSession=null;render();return;}if(el.dataset.drillGroup){drillGroupFilter=el.dataset.drillGroup;const avail=getDrillVerbs();if(!avail.some(v=>v.id===drillVerbId)&&avail.length)drillVerbId=avail[0].id;drillRevealed=false;render();return;}if(el.dataset.drillPronoun){drillPronounKey=el.dataset.drillPronoun;drillRevealed=false;render();return;}if(el.dataset.sayDrill){say(el.dataset.sayDrill,0.83,el);return;}if(el.dataset.grammarTopic){grammarTopicFilter=el.dataset.grammarTopic;render();return;}if(el.dataset.saySlow){say(el.dataset.saySlow,.60,el);return;}if(el.dataset.genderFilter){vocabGenderFilter=el.dataset.genderFilter;if(vocabGenderFilter==='reflex'&&window.ParlezGender)window.ParlezGender.startReflex();render();return;}if(el.dataset.genderAction&&window.ParlezGender){const ga=el.dataset.genderAction;if(ga==='choose')window.ParlezGender.answerReflex(el.dataset.choice);else if(ga==='next-reflex')window.ParlezGender.nextReflex();else if(ga==='restart-reflex'){window.ParlezGender.startReflex();render();}return;}if(el.dataset.grammarRate){rateGrammarCard(el.dataset.grammarRate);return;}if(el.dataset.rate){rateCard(el.dataset.rate);return;}if(el.dataset.vocabRate){rateVocabCard(el.dataset.vocabRate);return;}if(el.dataset.startDeck){
+document.addEventListener('click',e=>{const el=e.target.closest('button');if(!el)return;if(el.dataset.round){DailyReview.act(el);return;}if(el.dataset.view){navigate(el.dataset.view);return;}if(el.dataset.grammarNav){grammarSubView=el.dataset.grammarNav;navigate('grammar');return;}if(el.dataset.grammarSubview){grammarSubView=el.dataset.grammarSubview;grammarSession=null;render();return;}if(el.dataset.drillGroup){drillGroupFilter=el.dataset.drillGroup;const avail=getDrillVerbs();if(!avail.some(v=>v.id===drillVerbId)&&avail.length)drillVerbId=avail[0].id;drillRevealed=false;render();return;}if(el.dataset.drillPronoun){drillPronounKey=el.dataset.drillPronoun;drillRevealed=false;render();return;}if(el.dataset.sayDrill){say(el.dataset.sayDrill,0.83,el);return;}if(el.dataset.grammarTopic){grammarTopicFilter=el.dataset.grammarTopic;render();return;}if(el.dataset.saySlow){say(el.dataset.saySlow,.60,el);return;}if(el.dataset.genderFilter){vocabGenderFilter=el.dataset.genderFilter;if(vocabGenderFilter==='reflex'&&window.ParlezGender)window.ParlezGender.startReflex();render();return;}if(el.dataset.genderAction&&window.ParlezGender){const ga=el.dataset.genderAction;if(ga==='choose')window.ParlezGender.answerReflex(el.dataset.choice);else if(ga==='next-reflex')window.ParlezGender.nextReflex();else if(ga==='restart-reflex'){window.ParlezGender.startReflex();render();}return;}if(el.dataset.grammarRate){rateGrammarCard(el.dataset.grammarRate);return;}if(el.dataset.rate){rateCard(el.dataset.rate);return;}if(el.dataset.vocabRate){rateVocabCard(el.dataset.vocabRate);return;}if(el.dataset.startDeck){
   vocabLessonFilter=el.dataset.startDeck;
   vocabTopicFilter="All";
   vocabSearch="";
@@ -2680,5 +2714,5 @@ const initialHash=location.hash.slice(1);if(initialHash==='grammar-study'||initi
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   let refreshing=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!refreshing){refreshing=true;location.reload();}});
-  navigator.serviceWorker.register('./sw.js?v=38').then(reg=>reg.update()).catch(()=>{});
+  navigator.serviceWorker.register('./sw.js?v=39').then(reg=>reg.update()).catch(()=>{});
 }
