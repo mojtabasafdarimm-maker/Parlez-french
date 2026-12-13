@@ -2164,6 +2164,7 @@ window.ParlezGrammarTables = (() => {
 
         <!-- SECTION NAVIGATION TABS -->
         <div class="gt-nav-tabs" style="margin-top:16px">
+          <button type="button" class="chip ${activeSection === 's910' ? 'active' : ''}" data-gt-section="s910">✈️ A1.3 · Séances 9–10</button>
           <button type="button" class="chip ${activeSection === 'all' ? 'active' : ''}" data-gt-section="all">
             🌟 All Reference Guides
           </button>
@@ -2220,6 +2221,7 @@ window.ParlezGrammarTables = (() => {
 
       <!-- MAIN CONTENT SECTIONS -->
       <div class="gt-sections-container" style="margin-top:20px">
+        ${activeSection === "all" || activeSection === "s910" ? Seances910.study() : ""}
         ${(activeSection === 'all' || activeSection === 'neque') ? renderNeQue() : ''}
         ${(activeSection === 'all' || activeSection === 'cause') ? renderCause() : ''}
         ${(activeSection === 'all' || activeSection === 'rules') ? renderRulesAndObligation() : ''}
@@ -2253,6 +2255,9 @@ window.ParlezGrammarTables = (() => {
     if (el.dataset.gtSection) {
       activeSection = el.dataset.gtSection;
       if (typeof window.render === 'function') window.render();
+      if (activeSection === 's910') {
+        requestAnimationFrame(() => document.querySelector('.lesson-guide')?.scrollIntoView());
+      }
       return;
     }
 

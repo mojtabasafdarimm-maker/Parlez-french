@@ -4,6 +4,7 @@
 // purposeful pedagogical chaining, and accessible Grammar Structure Reference Tables on every card.
 (function () {
   const GRAMMAR_STRUCTURES = {
+  ...Seances910.structures,
   "reflexive": {
     "id": "reflexive",
     "title": "Passé Composé · Verbes Réflexifs (ÊTRE)",
@@ -7451,10 +7452,16 @@
   }
 ];
 
+  CHALLENGES.push(...Seances910.challenges);
+
   const TOPIC_CHIPS = [
   {
     "id": "all",
     "label": "🎯 Purposeful Learning Track (Curated Chains)"
+  },
+  {
+    "id": "s910",
+    "label": "✈️ A1.3 · Séances 9–10"
   },
   {
     "id": "showdowns",
@@ -7681,6 +7688,7 @@
   }
 
   function renderScene(sceneName) {
+    if (sceneName?.startsWith('s910-')) return DailyReview.photo({scene:sceneName});
     if (typeof window.sceneSVG === 'function') {
       const svg = window.sceneSVG(sceneName);
       if (svg) return svg;

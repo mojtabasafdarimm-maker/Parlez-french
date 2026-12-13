@@ -1,6 +1,7 @@
-const CACHE = 'parlez-v39-daily-review';
+const CACHE = 'parlez-v40-seances-9-10';
 const ASSETS = [
-  './daily-review.css?v=39', './daily-review.js?v=39',
+  './seances-9-10.js?v=40', './assets/photos/airport.webp', './assets/photos/trip.webp', './assets/photos/city.webp',
+  './daily-review.css?v=40', './daily-review.js?v=40',
   './assets/photos/alternate.webp',
   './assets/photos/clothes.webp',
   './assets/photos/everyday.webp',
@@ -11,7 +12,7 @@ const ASSETS = [
   './assets/photos/routine.webp',
   './assets/photos/travel.webp',
   './assets/photos/weather.webp',
-  './', './index.html', './styles.css?v=39', './app.js?v=39', './grammar-tables.js?v=39', './sentence-challenge.js?v=39', './noun-gender.js?v=39', './pronunciation-trainer.js?v=39', './phonetics-dict.js?v=39', './cards-curriculum.js?v=39', './grammar-game.js?v=39', './verb-conjugations.js?v=39', './illustrations.js?v=39', './manifest.webmanifest', './assets/icon.svg', './assets/icon-192.png', './assets/icon-512.png', './assets/icon-apple.png', './assets/scenes/blush-face.webp', './assets/scenes/chat-friends.webp', './assets/scenes/chore-cooking.webp', './assets/scenes/chore-groceries.webp', './assets/scenes/chore-vacuum.webp', './assets/scenes/feel-tired.webp', './assets/scenes/market-all.webp', './assets/scenes/market-scale.webp', './assets/scenes/polite.webp', './assets/scenes/reflect-think.webp', './assets/scenes/thanks.webp', './assets/scenes/wake.webp'];
+  './', './index.html', './styles.css?v=40', './app.js?v=40', './grammar-tables.js?v=40', './sentence-challenge.js?v=40', './noun-gender.js?v=40', './pronunciation-trainer.js?v=40', './phonetics-dict.js?v=40', './cards-curriculum.js?v=40', './grammar-game.js?v=40', './verb-conjugations.js?v=40', './illustrations.js?v=40', './manifest.webmanifest', './assets/icon.svg', './assets/icon-192.png', './assets/icon-512.png', './assets/icon-apple.png', './assets/scenes/blush-face.webp', './assets/scenes/chat-friends.webp', './assets/scenes/chore-cooking.webp', './assets/scenes/chore-groceries.webp', './assets/scenes/chore-vacuum.webp', './assets/scenes/feel-tired.webp', './assets/scenes/market-all.webp', './assets/scenes/market-scale.webp', './assets/scenes/polite.webp', './assets/scenes/reflect-think.webp', './assets/scenes/thanks.webp', './assets/scenes/wake.webp'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
 });

@@ -13,6 +13,8 @@ window.ParlezGender = (() => {
   // Explicit card-level gender & metadata overrides for 100% accuracy across all 192 cards
   // gender: 'm' (Masculine), 'f' (Feminine), 'mf' (Both/Pair)
   const CARD_GENDER_MAP = {
+    s910_hygiene: {gender:'m', isPlural:true, article:'des', bare:'produits d’hygiène', tip:'Un produit → des produits.'},
+    s910_talons: {gender:'f', isPlural:true, article:'des', bare:'chaussures à talons', tip:'Une chaussure → des chaussures.'},
     // Starter cards
     b1: { gender: 'm', article: 'un', bare: 'bonnet', tip: 'Nouns ending in -et (un bonnet, un billet, un secret) are Masculine (♂ un/le).' },
     b2: { gender: 'f', article: 'une', bare: 'écharpe', tip: 'Most clothing items ending in consonant + -e (une écharpe, une robe, une jupe, une chemise) are Feminine (♀ une/la).' },

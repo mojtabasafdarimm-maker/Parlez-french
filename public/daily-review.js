@@ -4,6 +4,7 @@
 const DailyReview = (() => {
   const limits = new Map([[5, 6], [10, 14], [20, 28], [0, Infinity]]);
   const groups = {
+    ...Seances910.photos,
     routine: ['wake','rise','hair','brush','chore-groceries','chore-cooking','chore-vacuum','gloves'],
     home: ['dress','walk','bedtime','sleep','breakfast','makebed','dishes','plants','bike'],
     clothes: ['hat','scarf','dressobj','shoes','shirt','pants','skirt','socks','cloth-sweater'],
@@ -173,7 +174,7 @@ const DailyReview = (() => {
     sleep: ['je m’endors','I fall asleep','elle s’endort','she falls asleep','m’endormir','fall asleep','fallen asleep']
   };
   const contrasts = [
-    ['wake','rise'], ['hair','brush'], ['bedtime','sleep'], ['rain','snow'], ['cold','hot'],
+    ['s910-simple','s910-double'], ['s910-sac','s910-valise'], ['wake','rise'], ['hair','brush'], ['bedtime','sleep'], ['rain','snow'], ['cold','hot'],
     ['eat-before','eat-now','eat-after'], ['board-bus','alight-bus'], ['cup-tea','cup-coffee'],
     ['dressobj','skirt'], ['clock-215','clock-230','clock-245'], ['transit-metro','transit-tram','transit-bus']
   ];

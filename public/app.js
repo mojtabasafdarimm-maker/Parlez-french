@@ -1764,11 +1764,13 @@ function vocabCatalogView(){
     'A1.2 · Marché & Resto',
     'A1.3 · Séances 1–2',
     'A1.3 · Séances 3–4',
-    'A1.3 · Séances 5–6'
+    'A1.3 · Séances 5–6',
+    Seances910.lesson
   ];
   const distinctTopics=['All',...new Set(allCards.map(c=>c.topic).filter(Boolean))];
   const pool=getVocabPool();
   const lessonDescriptions={
+    [Seances910.lesson]:{title:'A1.3 · Séances 9–10 · Voyages et vacances',desc:'Aéroport, bagages, hébergement, visites et cartes postales.',icon:'✈️'},
     'A1.1 · Séances 1–2':{title:'Greetings, Politeness & Identity',desc:'Bonjour, bonsoir, enchanté, alphabet, spelling, politeness & questions.',icon:'👋'},
     'A1.1 · Séances 3–4':{title:'Tastes, Leisure & Hobbies',desc:'Aimer, détester, adorer, musique, lecture, sport, échecs, guitare & expressions.',icon:'🎨'},
     'A1.1 · Séances 5–6':{title:'Contact, Numbers & Living',desc:'Arobase (@), point, tiret, numéros de téléphone, soixante-dix, quatre-vingts, cent.',icon:'🔢'},
@@ -1837,6 +1839,7 @@ function vocabCatalogView(){
         <button class="btn btn-primary" style="flex:1" data-start-deck="${esc(lessonKey)}">${actionText}</button>
         <button class="btn btn-white btn-sm" data-filter-deck="${esc(lessonKey)}">Browse</button>
       </div>
+      ${lessonKey===Seances910.lesson ? '<button class="btn btn-secondary btn-block" style="margin-top:8px" data-gt-section="s910" data-grammar-nav="study">Grammar &amp; writing</button>' : ''}
     </div>`;
   }).join('');
   return `<div>
@@ -2694,6 +2697,9 @@ window.openGrammarStructureModal = function(structureKey) {
 
 // Delegated controls: stable even when cards and views re-render.
 document.addEventListener('click',e=>{const el=e.target.closest('button');if(!el)return;if(el.dataset.round){DailyReview.act(el);return;}if(el.dataset.view){navigate(el.dataset.view);return;}if(el.dataset.grammarNav){grammarSubView=el.dataset.grammarNav;navigate('grammar');return;}if(el.dataset.grammarSubview){grammarSubView=el.dataset.grammarSubview;grammarSession=null;render();return;}if(el.dataset.drillGroup){drillGroupFilter=el.dataset.drillGroup;const avail=getDrillVerbs();if(!avail.some(v=>v.id===drillVerbId)&&avail.length)drillVerbId=avail[0].id;drillRevealed=false;render();return;}if(el.dataset.drillPronoun){drillPronounKey=el.dataset.drillPronoun;drillRevealed=false;render();return;}if(el.dataset.sayDrill){say(el.dataset.sayDrill,0.83,el);return;}if(el.dataset.grammarTopic){grammarTopicFilter=el.dataset.grammarTopic;render();return;}if(el.dataset.saySlow){say(el.dataset.saySlow,.60,el);return;}if(el.dataset.genderFilter){vocabGenderFilter=el.dataset.genderFilter;if(vocabGenderFilter==='reflex'&&window.ParlezGender)window.ParlezGender.startReflex();render();return;}if(el.dataset.genderAction&&window.ParlezGender){const ga=el.dataset.genderAction;if(ga==='choose')window.ParlezGender.answerReflex(el.dataset.choice);else if(ga==='next-reflex')window.ParlezGender.nextReflex();else if(ga==='restart-reflex'){window.ParlezGender.startReflex();render();}return;}if(el.dataset.grammarRate){rateGrammarCard(el.dataset.grammarRate);return;}if(el.dataset.rate){rateCard(el.dataset.rate);return;}if(el.dataset.vocabRate){rateVocabCard(el.dataset.vocabRate);return;}if(el.dataset.startDeck){
+  view='vocab';
+  window.location.hash='vocab';
+  vocabGenderFilter='All';
   vocabLessonFilter=el.dataset.startDeck;
   vocabTopicFilter="All";
   vocabSearch="";
@@ -2714,5 +2720,5 @@ const initialHash=location.hash.slice(1);if(initialHash==='grammar-study'||initi
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   let refreshing=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!refreshing){refreshing=true;location.reload();}});
-  navigator.serviceWorker.register('./sw.js?v=39').then(reg=>reg.update()).catch(()=>{});
+  navigator.serviceWorker.register('./sw.js?v=40').then(reg=>reg.update()).catch(()=>{});
 }
