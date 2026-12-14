@@ -2483,17 +2483,14 @@ const ParlezAudio = (function() {
   function getBestVoice() {
     const voices = getVoices();
     if (!voices || !voices.length) return null;
-    const localFrFR = voices.find(v => v.lang === 'fr-FR' && v.localService);
-    if (localFrFR) return localFrFR;
-    const localAnyFr = voices.find(v => v.lang.toLowerCase().startsWith('fr') && v.localService);
-    if (localAnyFr) return localAnyFr;
-    const defaultFr = voices.find(v => v.lang.toLowerCase().startsWith('fr') && v.default);
-    if (defaultFr) return defaultFr;
-    const standardFr = voices.find(v => v.lang === 'fr-FR' && !/siri/i.test(v.name));
-    if (standardFr) return standardFr;
-    const anyFr = voices.find(v => v.lang.toLowerCase().startsWith('fr') && !/siri/i.test(v.name));
-    if (anyFr) return anyFr;
-    return null;
+    const score = voice => {
+      const name = voice.name || '';
+      const quality = /premium|neural|natural/i.test(name) ? 4 : /enhanced|amélioré|siri/i.test(name) ? 3 : 0;
+      return quality + (voice.localService ? 8 : 0) + (/^fr[-_]fr$/i.test(voice.lang) ? 6 : 0)
+        + (voice.default ? 1 : 0) - (/compact/i.test(name) ? 2 : 0);
+    };
+    return voices.filter(v => /^fr(?:[-_]|$)/i.test(v.lang) && (v.localService || navigator.onLine !== false))
+      .sort((a,b) => score(b) - score(a))[0] || null;
   }
 
   function speak(text, rate = 0.83, triggerEl = null) {
@@ -2721,5 +2718,5 @@ const initialHash=location.hash.slice(1);if(initialHash==='grammar-study'||initi
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   let refreshing=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!refreshing){refreshing=true;location.reload();}});
-  navigator.serviceWorker.register('./sw.js?v=41').then(reg=>reg.update()).catch(()=>{});
+  navigator.serviceWorker.register('./sw.js?v=42').then(reg=>reg.update()).catch(()=>{});
 }
