@@ -2613,6 +2613,7 @@ window.say = say;
 window.ParlezAudio = ParlezAudio; window.sceneSVG = sceneSVG;
 function page(){switch(view){case 'vocab':return vocabPage();case 'review':return reviewPage();case 'grammar':return grammarPage();case 'sounds':return window.ParlezSounds?window.ParlezSounds.page():'<div>Loading Sounds Lab...</div>';case 'speak':return speakPage();case 'library':return libraryPage();case 'settings':return settingsPage();default:return homePage();}}
 function render(){
+  StoryReader.stop();
   DailyReview.stopAudio();
   document.querySelector('#modal-backdrop')?.remove();
   modalOpen=false;
@@ -2720,5 +2721,5 @@ const initialHash=location.hash.slice(1);if(initialHash==='grammar-study'||initi
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   let refreshing=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!refreshing){refreshing=true;location.reload();}});
-  navigator.serviceWorker.register('./sw.js?v=40').then(reg=>reg.update()).catch(()=>{});
+  navigator.serviceWorker.register('./sw.js?v=41').then(reg=>reg.update()).catch(()=>{});
 }

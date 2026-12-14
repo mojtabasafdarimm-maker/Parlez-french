@@ -924,8 +924,11 @@ window.ParlezSounds = (() => {
 
   // Main Page Renderer
   function page() {
+    const reader = StoryReader.page();
+    if (reader) return reader;
     return `
       <div class="sounds-lab-page">
+        ${currentSubView === 'stories' || (currentSubView === 'game' && !gameSession) ? StoryReader.catalog() : ''}
         <div class="eyebrow">FRENCH SOUNDS & PRONUNCIATION LAB</div>
         <h1>Speak clearly. Decode effortlessly.</h1>
         <p class="header-desc">
@@ -933,7 +936,8 @@ window.ParlezSounds = (() => {
         </p>
 
         <div class="tabline" style="margin:20px 0 24px;flex-wrap:wrap;gap:8px">
-          <button class="chip ${currentSubView === 'game' ? 'active' : ''}" data-sound-tab="game">
+          ${currentSubView !== 'stories' && (currentSubView !== 'game' || gameSession) ? '<button class="chip" data-sound-tab="stories">Reading karaoke</button>' : ''}
+          <button class="chip" ${currentSubView === 'game' ? 'active' : ''}" data-sound-tab="game">
             🎮 Ear Trainer Game
           </button>
           <button class="chip ${currentSubView === 'rules' ? 'active' : ''}" data-sound-tab="rules">
@@ -944,7 +948,7 @@ window.ParlezSounds = (() => {
           </button>
         </div>
 
-        ${currentSubView === 'game' ? renderEarTrainer() : (currentSubView === 'rules' ? renderRules() : renderWorkout())}
+        ${currentSubView === 'stories' ? '' : currentSubView === 'game' ? renderEarTrainer() : (currentSubView === 'rules' ? renderRules() : renderWorkout())}
       </div>
     `;
   }
@@ -956,6 +960,7 @@ window.ParlezSounds = (() => {
 
     if (el.dataset.soundTab) {
       currentSubView = el.dataset.soundTab;
+      if (currentSubView === 'stories') window.scrollTo(0,0);
       if (typeof window.render === 'function') window.render();
       return;
     }

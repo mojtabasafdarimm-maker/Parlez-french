@@ -1,0 +1,66 @@
+.story-shelf, #story-reader { max-width: 680px; margin: 0 auto 26px }
+.story-shelf h2 { font-size: 27px; margin: 7px 0 16px }
+.story-cover {
+  display: grid; align-items: center; grid-template-columns: 36% 1fr auto; gap: 14px;
+  width: 100%; text-align: left; color: #615e77; font-size: 14px;
+  background: white; border: 1px solid #eae5dc; border-radius: 19px;
+  padding: 0 14px 0 0; margin: 10px 0; overflow: hidden;
+  box-shadow: 0 4px 12px #38305b08;
+}
+.story-cover span { padding: 13px 0; line-height: 1.4 }
+.story-cover strong { display: block; font-size: 19px; letter-spacing: -.55px; margin: 3px 0; color: #26243e }
+.story-cover small { font-size: 12px; font-weight: 700; color: #67579e }
+.story-cover b { font-size: 25px; color: #7664ab }
+.story-art {
+  aspect-ratio: 16/9; width: 100%; border-radius: 18px;
+  background-size: 204% 204%; background-repeat: no-repeat;
+}
+.story-cover .story-art { border-radius: 0; align-self: center }
+#story-reader { max-width: 580px; text-align: center }
+#story-reader h2 { margin: 6px 0 12px; font: bold 29px/1.18 Georgia,serif; color: #29263f }
+#story-reader .btn { min-height: 44px; padding: 10px 14px }
+.story-row,.story-controls,.story-modes,.story-track,.story-choices {
+  display: flex; align-items: center; justify-content: space-between; gap: 7px;
+}
+.story-row { margin: 8px 0; font-size: 13px; color: #676181 }
+.story-row [data-story=next] { margin-left: auto }
+.story-modes { padding: 4px; border-radius: 15px; background: #eae7f6; gap: 2px }
+.story-modes button {
+  flex: 1; background: none; border: none; border-radius: 12px; color: #565270;
+  padding: 0 3px; min-height: 42px; font-size: 14px; font-weight: 650;
+}
+.story-modes [aria-pressed=true] { background: white; box-shadow: 0 2px 6px #392c6914; color: #493b8e }
+.story-track { margin: 13px 2px }
+.story-track i { flex: 1; height: 4px; border-radius: 4px; background: #e0deea }
+.story-track .filled { background: #7664bd }
+.story-lines {
+  text-align: left; color: #25233f; font: 500 clamp(21px,5.6vw,26px)/1.68 Georgia,serif;
+  margin: 13px 0; padding: 12px 14px; background: white; border-radius: 17px;
+}
+.story-lines button {
+  padding: 0; border: none; background: none; font: inherit; color: inherit; border-radius: 5px;
+}
+.story-lines .lit { background: #ffdc73; color: #291f13; box-shadow: 0 0 0 3px #ffdc73 }
+.story-lines .speaking-group { background: #ccf3e2; color: #164e41; border-radius: 4px }
+.story-lines .slash { color: #b5a9d4 }
+.story-controls button { flex: 1 }
+#story-reader .story-controls .btn { padding: 9px 4px }
+.story-note { font-size: 14px; font-weight: 650; color: #51428e; margin: 12px 0 6px }
+.story-note:empty { margin: 6px 0 0 }
+#story-reader small { color: #646078; font-size: 13px; line-height: 1.5 }
+#story-reader details { text-align: left; padding: 0 12px 8px; margin-top: 10px; line-height: 1.5; font-size: 15px }
+#story-reader summary { cursor: pointer; font-weight: 650; color: #55488f; min-height: 38px; padding: 8px 0 }
+.story-choices { flex-wrap: wrap; justify-content: center }
+@media(max-width: 570px) {
+  .story-cover { grid-template-columns: 1fr; gap: 0; padding: 0; position: relative }
+  .story-cover .story-art { aspect-ratio: 2.55; background-size: 204% 287% }
+  .story-cover span { padding: 10px 30px 12px 15px }
+  .story-cover strong { margin: 0 }
+  .story-cover b { position: absolute; bottom: 28px; right: 15px }
+  #story-reader h2 { font-size: 24px }
+  .main:has(#story-reader) .topbar { margin-bottom: 5px }
+}
+@media(max-height: 700px) {
+  #story-reader .story-art { max-width: 255px; margin: auto }
+  .story-lines { margin: 9px 0; font-size: 20px; line-height: 1.5 }
+}
